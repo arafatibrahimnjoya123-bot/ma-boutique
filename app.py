@@ -1,39 +1,36 @@
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, render_template, request, jsonify
 import json
 import os
 
 app = Flask(__name__)
 
-if os.path.exists("commandes.json"):
+# Charger les commandes si le fichier existe
+try:
     with open("commandes.json", "r") as f:
         commandes = json.load(f)
-else:
+except:
     commandes = []
 
 def sauvegarder():
-    with open("commandes.json", "w") as f:
-        json.dump(commandes, f)
+    try:
+        with open("commandes.json", "w") as f:
+            json.dump(commandes, f)
+    except:
+        pass
 
-@app.route('/', methods=['GET'])
+@app.route("/")
 def accueil():
     return render_template("index.html")
 
-@app.route('/commande', methods=['POST'])
-def recevoir():
+@app.route("/commande", methods=["POST"])
+def ajouter_commande():
     data = request.get_json()
-    nouvelle = {
-        "id": len(commandes) + 1,
-        "client": data.get("client", "Client"),
-        "produit": data.get("produit"),
-        "total": data.get("total"),
-        "statut": "En préparation"
-    }
-    commandes.append(nouvelle)
+    commandes.append(data)
     sauvegarder()
-    return jsonify({"message": "Commande bien reçue !", "commande": nouvelle})
+    return jsonify({"message": "Commande ajoutée"})
 
-@app.route('/commandes', methods=['GET'])
-def voir():
+@app.route("/commandes", methods=["GET"])
+def liste_commandes():
     return jsonify(commandes)
 
 import os
